@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para a menina que não sabe falar inglês</title>
+<style>
+  :root { --accent:#ff6f61; --green:#1f5c4a; --card:#fbfdfe; --ink:#12324a; --line:#c9d9e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#e3f4ea;
+         font-family:"Poppins",system-ui,sans-serif; color:var(--ink); overflow-x:hidden; padding:16px;
+         min-height:100vh; min-height:100dvh; -webkit-tap-highlight-color:transparent; }
+  /* camadas de fundo: só a ativa fica visível */
+  .bg { position:fixed; inset:0; z-index:0; opacity:0; transition:opacity .6s; background-size:300% 300%; animation:bg 12s ease infinite; }
+  .bg.on { opacity:1; }
+  .bg-base  { background-image:linear-gradient(135deg,#e3f4ea,#cfe3ee,#d3efdf); }
+  .bg-coral { background-image:linear-gradient(135deg,#ff6f61,#ff8a7a,#ff6f61); }
+  .bg-blue  { background-image:linear-gradient(135deg,#2a6f97,#3d8fc0,#2a6f97); }
+  .bg-green { background-image:linear-gradient(135deg,#8fd9a8,#b5ebc6,#8fd9a8); }
+  @keyframes bg { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  .card { position:relative; z-index:2; background:var(--card); border-radius:24px; padding:30px 24px; width:min(92vw,400px);
+          box-shadow:0 10px 40px rgba(18,50,74,.18); text-align:center; animation:pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop { from { opacity:0; transform:translateY(30px) scale(.85); } to { opacity:1; transform:none; } }
+  .card.out { animation:out .45s ease-in forwards; }
+  @keyframes out { to { opacity:0; transform:translateX(-60px) scale(.9) rotate(-3deg); } }
+  .card.in { animation:inn .8s .15s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes inn { from { opacity:0; transform:scale(.8) translateY(20px); } to { opacity:1; transform:none; } }
+  .ripple { position:fixed; z-index:10; width:20px; height:20px; border-radius:50%; background:var(--accent);
+            transform:translate(-50%,-50%) scale(1); transition:transform .65s cubic-bezier(.65,0,.35,1), opacity .55s ease .1s; }
+
+  .hero { font-size:3rem; display:inline-block; animation:bounce 1.4s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) rotate(-6deg) } }
+  .bear { display:block; width:124px; margin:-8px auto 8px; position:relative; z-index:11; overflow:visible;
+          animation:sway 3s ease-in-out infinite; transform-origin:50% 100%; }
+  @keyframes sway { 0%,100%{ transform:rotate(-2deg) } 50%{ transform:rotate(2deg) translateY(-3px) } }
+  .bear .wave { transform-box:view-box; transform-origin:88px 90px; animation:wave 1.8s ease-in-out infinite; }
+  @keyframes wave { 0%,55%,100%{ transform:rotate(0) } 65%{ transform:rotate(-35deg) } 75%{ transform:rotate(-8deg) } 85%{ transform:rotate(-35deg) } }
+  .beat { animation:beat 1s ease-in-out infinite; }
+  @keyframes beat { 0%,100%{ transform:scale(1) } 15%{ transform:scale(1.25) } 30%{ transform:scale(1) } 45%{ transform:scale(1.2) } }
+
+  h1 { font-size:1.6rem; margin:.3em 0 .6em; line-height:1.25; }
+  p { line-height:1.6; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 22px; color:var(--ink); transition:transform .2s, box-shadow .2s; }
+  button:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(18,50,74,.18); }
+  button.primary { background:var(--accent); color:#fff; border:none; width:100%; padding:14px; font-weight:600; font-size:1rem; border-radius:14px; }
+  button.primary:disabled { opacity:.4; cursor:not-allowed; transform:none; box-shadow:none; }
+  .row button { font-size:1.1rem; font-weight:600; min-width:110px; padding:12px 28px; border-radius:14px; }
+  #no { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #yes { background:var(--accent); color:#fff; border-color:var(--accent); animation:pulse 1.6s ease-in-out infinite; transition:font-size .3s, padding .3s; }
+  @keyframes pulse { 0%,100%{ box-shadow:0 0 0 0 rgba(255,111,97,.55) } 50%{ box-shadow:0 0 0 12px rgba(255,111,97,0) } }
+  #no { transition:left .5s cubic-bezier(.3,1.5,.5,1), top .5s cubic-bezier(.3,1.5,.5,1), transform .2s, box-shadow .2s; }
+
+  .row { display:flex; gap:16px; justify-content:center; align-items:center; min-height:56px; margin-top:16px; }
+  .hint { min-height:1.4em; font-size:.85rem; opacity:.8; margin:10px 0 0; }
+
+  .gift { position:relative; height:112px; padding:0 !important; overflow:visible; }
+  .gift:nth-child(1){ --c:#ff6f61 } .gift:nth-child(2){ --c:#2a6f97 } .gift:nth-child(3){ --c:#3f8f78 } .gift:nth-child(4){ --c:#f2b35e }
+  .gift .wrap { position:absolute; left:50%; top:50%; width:62px; height:52px; margin:-26px 0 0 -31px; border-radius:8px;
+                background:var(--c); transition:transform .5s cubic-bezier(.3,1.6,.5,1), opacity .4s; }
+  .gift .wrap::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:10px; margin-left:-5px; background:rgba(255,255,255,.9); }
+  .gift .wrap::after  { content:""; position:absolute; top:50%; left:0; right:0; height:10px; margin-top:-5px; background:rgba(255,255,255,.9); }
+  .gift .prize { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                 opacity:0; transform:scale(.3); font-size:.85rem; }
+  .gift .prize .e { font-size:2rem; margin-bottom:2px; }
+  .gift.shake .wrap { animation:shake .65s; }
+  @keyframes shake { 0%,100%{ transform:rotate(0) } 15%{ transform:rotate(-14deg) } 35%{ transform:rotate(14deg) } 55%{ transform:rotate(-10deg) } 75%{ transform:rotate(10deg) } }
+  .gift.open .wrap { transform:translateY(-46px) rotate(28deg) scale(1.3); opacity:0; }
+  .gift.open .prize { opacity:1; transform:scale(1); transition:opacity .3s .15s, transform .5s .15s cubic-bezier(.3,1.6,.5,1); }
+  .bear.small { width:88px; }
+  .opts:has(.gift) { row-gap:34px; }
+  .spark { position:fixed; width:8px; height:11px; z-index:12; pointer-events:none; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
+  .opts button { padding:18px 6px; border-radius:14px; font-size:.85rem; animation:pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  .opts button:nth-child(2){ animation-delay:.08s } .opts button:nth-child(3){ animation-delay:.16s } .opts button:nth-child(4){ animation-delay:.24s }
+  .opts button .e { display:block; font-size:1.6rem; margin-bottom:4px; transition:transform .25s; }
+  .opts button:hover .e { transform:scale(1.3) rotate(-8deg); }
+  .opts button { transition:background .3s, color .3s, border-color .3s, transform .2s, box-shadow .2s; }
+  .opts button.sel { border:2px solid var(--accent); background:var(--accent); color:#fff; box-shadow:0 8px 18px rgba(255,111,97,.4); }
+  .opts button.sel .e { animation:wiggle .5s; }
+  @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-18deg) scale(1.3)} 75%{transform:rotate(18deg) scale(1.3)} }
+
+  .msg { background:#dff3e7; border-left:4px solid var(--accent); border-radius:14px; padding:14px 16px; margin:14px 0; font-size:.92rem; text-align:left; min-height:4.5em; }
+  .msg::after { content:"|"; animation:blink .8s steps(1) infinite; }
+  .msg.done::after { content:""; }
+  @keyframes blink { 50%{ opacity:0 } }
+
+  .heart { position:fixed; bottom:-40px; z-index:1; pointer-events:none; animation:rise linear forwards; opacity:.55; }
+  @keyframes rise { to { transform:translateY(-115vh) translateX(var(--dx)) rotate(25deg); opacity:0; } }
+  .conf { position:fixed; top:-20px; z-index:3; width:10px; height:14px; pointer-events:none; animation:conf linear forwards; }
+  @keyframes conf { to { transform:translateY(110vh) rotate(720deg); } }
+
+  /* ---- telemóvel ---- */
+  @media (hover:none) { button:hover { transform:none; box-shadow:none; } .opts button:hover .e { transform:none; } }
+  @media (max-width:480px) {
+    body { padding:12px; }
+    .card { padding:22px 16px; border-radius:20px; }
+    h1 { font-size:1.35rem; }
+    .bear { width:104px; }
+    .bear.small { width:72px; }
+    .row { gap:12px; }
+    .row button { min-width:96px; padding:12px 22px; font-size:1.05rem; }
+    .msg { font-size:.88rem; }
+    .gift { height:100px; }
+    .gift .wrap { width:54px; height:46px; margin:-23px 0 0 -27px; }
+    .opts { gap:8px; }
+    .opts:has(.gift) { row-gap:28px; }
+    .gift .prize .e { font-size:1.8rem; }
+  }
+  @media (max-height:600px) { .bear { width:84px; } .bear.small { width:60px; } .card { padding-top:16px; padding-bottom:16px; } }
+  @media (prefers-reduced-motion: reduce) { *,*::after { animation-duration:.01s !important; animation-iteration-count:1 !important; } }
+</style>
+</head>
+<body>
+<div class="bg bg-base on"></div><div class="bg bg-coral"></div><div class="bg bg-blue"></div><div class="bg bg-green"></div>
+<div class="card" id="card"></div>
+
+<script>
+/* ====== PERSONALIZA AQUI ====== */
+const CFG = {
+  nome: "Menina que não sabe falar inglês",
+  pergunta: "aceitas as minhas desculpas?",
+  // Escreve aqui, nas tuas palavras, o que queres dizer. Aparece depois dela carregar em "Sim".
+  mensagem: "Desculpa mesmo. Eu prometi que ia ver as luzes de Natal com vocês e falhei. Peço-te desculpa mais uma vez.",
+  mensagemFinal: "Obrigado, a sério. Prometo fazer melhor.",
+  // Passo "como compensar". Põe  usarCompensar: false  para o tirar.
+  usarCompensar: true,
+  tituloCompensar: "Como é que me posso redimir?",
+  opcoes: [["🍫","Chocolate"],["🤗","Abraço"],["☕","Café"],["🎁","Surpresa"]],
+  // frases que aparecem quando ela tenta carregar no "Não"
+  frasesNao: ["Ei, esse fugiu!", "Quase!", "Não consegues!", "Vá lá, carrega no Sim…", "Esse botão está avariado", "Para de tentar!"],
+};
+/* ================================ */
+
+const card = document.getElementById("card");
+let escolha = null;
+
+// muda de passo: o botão "abre-se" em coral até encher o ecrã, troca-se o passo por baixo e o coral desvanece
+const THEMES = { coral:"#ff6f61", blue:"#2a6f97", green:"#8fd9a8" };
+function setTheme(name) {
+  document.querySelectorAll(".bg").forEach(b => b.classList.toggle("on", b.classList.contains("bg-" + name)));
+}
+// theme: cor do círculo e do fundo que fica depois; replay=false não refaz a animação de entrada do cartão
+function go(fn, btn, theme, replay = true, ripple) {
+  const r = btn.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+  const ov = document.createElement("div");
+  ov.className = "ripple";
+  ov.style.background = ripple || THEMES[theme];
+  ov.style.left = cx + "px"; ov.style.top = cy + "px";
+  document.body.appendChild(ov);
+  void ov.offsetWidth;
+  ov.style.transform = `translate(-50%,-50%) scale(${(radius * 2) / 20 + 2})`;
+  setTimeout(() => {
+    fn();
+    setTheme(theme);                        // o fundo fica desta cor quando o círculo desvanece
+    if (replay) { card.classList.remove("in"); void card.offsetWidth; card.classList.add("in"); }
+    ov.style.opacity = "0"; ov.style.pointerEvents = "none";
+    setTimeout(() => ov.remove(), 600);
+  }, 650);
+}
+
+function step1() {
+  card.innerHTML = `<svg id="bear" class="bear" viewBox="0 0 120 146" aria-hidden="true">
+      <ellipse cx="60" cy="143" rx="30" ry="3" fill="rgba(18,50,74,.15)"/>
+      <circle cx="28" cy="30" r="15" fill="#a86b3c"/><circle cx="28" cy="30" r="8" fill="#f4cfb0"/>
+      <circle cx="92" cy="30" r="15" fill="#a86b3c"/><circle cx="92" cy="30" r="8" fill="#f4cfb0"/>
+      <ellipse cx="44" cy="136" rx="14" ry="8" fill="#a86b3c"/><ellipse cx="76" cy="136" rx="14" ry="8" fill="#a86b3c"/>
+      <ellipse cx="44" cy="137" rx="7" ry="4" fill="#f4cfb0"/><ellipse cx="76" cy="137" rx="7" ry="4" fill="#f4cfb0"/>
+      <ellipse cx="60" cy="106" rx="31" ry="31" fill="#b97a45"/>
+      <ellipse cx="60" cy="109" rx="19" ry="21" fill="#f4cfb0"/>
+      <ellipse cx="30" cy="104" rx="9" ry="17" fill="#a86b3c" transform="rotate(18 30 104)"/>
+      <g class="wave"><ellipse cx="90" cy="102" rx="9" ry="17" fill="#a86b3c" transform="rotate(-18 90 102)"/></g>
+      <ellipse cx="60" cy="52" rx="42" ry="37" fill="#b97a45"/>
+      <ellipse cx="60" cy="64" rx="17" ry="13" fill="#f4cfb0"/>
+      <ellipse cx="60" cy="57" rx="5.5" ry="4" fill="#4a2a17"/>
+      <path d="M60 61v5M53 67q7 6 14 0" stroke="#4a2a17" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g class="eye"><circle cx="43" cy="46" r="5" fill="#2b1810"/><circle cx="41.5" cy="44.5" r="1.7" fill="#fff"/></g>
+      <g class="eye"><circle cx="77" cy="46" r="5" fill="#2b1810"/><circle cx="75.5" cy="44.5" r="1.7" fill="#fff"/></g>
+      <ellipse cx="33" cy="62" rx="7" ry="4.5" fill="#ff8f80" opacity=".6"/><ellipse cx="87" cy="62" rx="7" ry="4.5" fill="#ff8f80" opacity=".6"/>
+    </svg>
+    <h1>${CFG.nome}, ${CFG.pergunta}</h1>
+    <div class="row"><button id="yes">Sim</button><button id="no">Não</button></div>
+    <p class="hint" id="hint"></p>`;
+  const no = document.getElementById("no"), yes = document.getElementById("yes"), hint = document.getElementById("hint");
+  let tries = 0;
+  function flee(e) {
+    e.preventDefault();
+    if (no.style.position !== "fixed") {          // 1.ª vez: sai do sítio mantendo a posição atual
+      const r = no.getBoundingClientRect();
+      no.style.position = "fixed"; no.style.left = r.left + "px"; no.style.top = r.top + "px";
+      void no.offsetWidth;
+    }
+    no.style.left = Math.random() * (innerWidth - 90) + "px";
+    no.style.top = Math.random() * (innerHeight - 50) + "px";
+    hint.textContent = CFG.frasesNao[tries % CFG.frasesNao.length];
+    tries++;
+    // o Sim vai crescendo a cada tentativa
+    yes.style.fontSize = Math.min(1 + tries * 0.12, 2) + "rem";
+    yes.style.padding = `${8 + tries*2}px ${22 + tries*4}px`;
+  }
+  ["mouseover","click"].forEach(ev => no.addEventListener(ev, flee));
+  no.addEventListener("touchstart", flee, {passive:false});
+  BEAR_HTML = document.getElementById("bear").outerHTML;   // guarda o urso para os passos seguintes
+  yes.onclick = () => {
+    yes.onclick = null; no.style.visibility = "hidden";
+    // o urso salta para cima do "Sim"; só depois o coral se abre
+    jumpTo(yes, () => setTimeout(() => go(step2, yes, "coral"), 400));
+  };
+}
+
+/* O urso salta (em arco) para cima de um elemento e "esmaga-se" ao aterrar. Mantém a posição entre saltos. */
+let BEAR_HTML = "";
+function jumpTo(target, done) {
+  const bear = document.getElementById("bear");
+  bear.style.animation = "none"; bear.style.transformOrigin = "50% 100%";
+  const b = bear.getBoundingClientRect(), y = target.getBoundingClientRect();
+  const px = bear._x || 0, py = bear._y || 0;
+  const dx = (y.left + y.width/2) - (b.left + b.width/2), dy = y.top - b.bottom + 8;
+  const nx = px + dx, ny = py + dy;
+  bear.animate([
+    { transform: `translate(${px}px,${py}px) scale(1,1)` },
+    { transform: `translate(${px}px,${py + 6}px) scale(1.12,.86)`, offset: .12 },
+    { transform: `translate(${px + dx*.5}px,${Math.min(py, ny) - 90}px) scale(.94,1.1)`, offset: .5 },
+    { transform: `translate(${nx}px,${ny}px) scale(1.18,.82)`, offset: .82 },
+    { transform: `translate(${nx}px,${ny}px) scale(1,1)` }
+  ], { duration: 950, easing: "ease-in-out", fill: "forwards" }).onfinish = () => {
+    bear._x = nx; bear._y = ny;
+    target.animate([{ transform:"scale(1)" }, { transform:"scale(.92)" }, { transform:"scale(1)" }], { duration: 250 });
+    if (done) done();
+  };
+}
+
+function step2() {
+  card.innerHTML = `${BEAR_HTML}<h1>Obrigado!</h1>
+    <div class="msg" id="msg"></div>
+    <button class="primary" id="next">${CFG.usarCompensar ? "Seguinte" : "Seguinte"}</button>`;
+  // escreve a mensagem letra a letra
+  const el = document.getElementById("msg"); let i = 0;
+  const t = setInterval(() => {
+    el.textContent = CFG.mensagem.slice(0, ++i);
+    if (i >= CFG.mensagem.length) { clearInterval(t); el.classList.add("done"); }
+  }, 35);
+  const nx = document.getElementById("next");
+  nx.onclick = () => {
+    clearInterval(t); nx.onclick = null;
+    // o urso salta para o "Seguinte" e depois muda o passo
+    jumpTo(nx, () => setTimeout(() => CFG.usarCompensar ? go(step3, nx, "blue") : go(step4, nx, "green"), 300));
+  };
+}
+
+function step3() {
+  card.innerHTML = `${BEAR_HTML.replace('class="bear"', 'class="bear small"')}<h1 id="t3">Desembrulha as prendas</h1>
+    <p class="hint" id="h3">Toca em cada uma para a abrir</p>
+    <div class="opts">${CFG.opcoes.map(([e,t]) => `<button class="gift" data-t="${t}"><span class="wrap"></span><span class="prize"><span class="e">${e}</span>${t}</span></button>`).join("")}</div>
+    <button class="primary" id="next" disabled>Seguinte</button>`;
+  const gifts = [...card.querySelectorAll(".opts button")], opened = new Set();
+  let busy = false, all = false;
+  gifts.forEach(b => b.onclick = () => {
+    if (busy) return;
+    if (!all) {                                   // fase 1: desembrulhar cada prenda
+      if (opened.has(b)) return;
+      busy = true; b.classList.add("shake");
+      setTimeout(() => {
+        b.classList.remove("shake"); b.classList.add("open"); opened.add(b); burst(b); busy = false;
+        if (opened.size === gifts.length) {         // todas abertas: agora escolhe
+          all = true;
+          document.getElementById("t3").textContent = CFG.tituloCompensar;
+          document.getElementById("h3").textContent = "Escolhe uma das prendas";
+        }
+      }, 650);
+      return;
+    }
+    busy = true;                                  // fase 2: escolher
+    const first = !escolha;
+    // o urso salta para a opção escolhida e depois o fundo passa a verde
+    jumpTo(b, () => go(() => {
+      escolha = b.dataset.t;
+      card.querySelectorAll(".opts button").forEach(x => { x.classList.toggle("sel", x === b); x.style.animation = "none"; });
+      document.getElementById("next").disabled = false;
+      busy = false;
+    }, b, "green", false, first ? undefined : "#c9f0d6"));
+  });
+  const nx = document.getElementById("next");
+  nx.onclick = () => { if (busy) return; busy = true; jumpTo(nx, () => setTimeout(() => go(step4, nx, "green", true, "#c9f0d6"), 300)); };
+}
+
+function step4() {
+  const extra = escolha ? `<p>Combinado: <b>${escolha}</b> por minha conta.</p>` : "";
+  card.innerHTML = `${BEAR_HTML}
+    <h1 style="font-family:Georgia,serif;color:var(--green);font-size:2.2rem">Obrigado!!</h1>
+    ${extra}<p style="font-family:Georgia,serif;font-size:1.15rem">${CFG.mensagemFinal}</p>`;
+  // o urso festeja a saltar
+  const bear = document.getElementById("bear");
+  bear.style.animation = "none"; bear.style.transformOrigin = "50% 100%";
+  bear.animate([
+    { transform: "translateY(0) scale(1,1)" },
+    { transform: "translateY(0) scale(1.12,.88)", offset: .15 },
+    { transform: "translateY(-34px) scale(.95,1.08)", offset: .55 },
+    { transform: "translateY(0) scale(1.1,.9)", offset: .9 },
+    { transform: "translateY(0) scale(1,1)" }
+  ], { duration: 900, iterations: Infinity, easing: "ease-in-out" });
+  confetti();
+  setInterval(() => heart(1.4), 200);
+}
+
+/* ---------- efeitos ---------- */
+function heart(speed = 1) {
+  const h = document.createElement("div");
+  h.className = "heart"; h.textContent = ["🧸","🧸","🐻","🐰","🐼"][Math.floor(Math.random()*5)];
+  h.style.left = Math.random()*100 + "vw"; h.style.fontSize = 14 + Math.random()*22 + "px";
+  h.style.setProperty("--dx", (Math.random()*120-60) + "px");
+  h.style.animationDuration = (6 + Math.random()*5) / speed + "s";
+  document.body.appendChild(h); setTimeout(() => h.remove(), 12000);
+}
+// pequeno rebentamento de confetti a partir de um elemento
+function burst(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const cores = ["#ff6f61","#ffd9a0","#2a6f97","#3f8f78","#8fd9a8"];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement("div"); p.className = "spark";
+    p.style.left = cx + "px"; p.style.top = cy + "px"; p.style.background = cores[i % cores.length];
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 80;
+    p.animate([
+      { transform: "translate(0,0) rotate(0)", opacity: 1 },
+      { transform: `translate(${Math.cos(a)*d}px,${Math.sin(a)*d + 50}px) rotate(${Math.random()*540}deg)`, opacity: 0 }
+    ], { duration: 800 + Math.random()*400, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => p.remove();
+  }
+}
+function confetti() {
+  const cores = ["#ff6f61","#ff9d8f","#1f5c4a","#3f8f78","#2a6f97","#ffffff","#ffd9a0"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div");
+    c.className = "conf"; c.style.left = Math.random()*100 + "vw";
+    c.style.background = cores[i % cores.length];
+    c.style.animationDuration = 2 + Math.random()*2.5 + "s"; c.style.animationDelay = Math.random()*.8 + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+// corações subtis a subir desde o início
+setInterval(() => heart(), 900);
+
+step1();
+</script>
+</body>
+</html>
